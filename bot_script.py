@@ -26,15 +26,13 @@ ROLE_2_ID = int(getenv("ROLE_2_ID"))
 # 1 member in a VC gets role_1 while rest in a VC get role_2
 @bot.command()
 async def select(ctx: commands.Context):
-  if BOT_OWNER != ctx.author.id:
-    return
-
   server = bot.get_guild(SERVER_ID)
 
   role_1 = server.get_role(ROLE_1_ID)
   role_2 = server.get_role(ROLE_2_ID)
 
-  selection_msg = options.SELECTION_MSG
+  if BOT_OWNER != ctx.author.id and role_1 not in ctx.author.roles:
+      raise commands.CommandError
 
   for member in server.members:
     if role_1 in member.roles:
@@ -60,17 +58,16 @@ async def select(ctx: commands.Context):
     await member.add_roles(role_2)
 
   try:
-    await selected_member.send(selection_msg)
+    await selected_member.send(options.SELECT_DM)
+    await ctx.send(f"{options.SELECT_MSG}")
 
   except:
-    print("Could not send message.")
+    await ctx.send(f"{options.SELECT_DM_ERR_MSG}")
 
 @bot.event
 async def on_command_error(ctx: commands.Context, error: commands.CommandError):
-  if isinstance(error, commands.CommandNotFound):
-    await ctx.send(f"{options.CMD_ERR_MSG} {ctx.message.content}")
-    return
-
-  raise error
+  await ctx.send(f"{options.CMD_ERR_MSG} {ctx.message.content}")
+  print(f"{error}")
+  return
 
 bot.run(BOT_TOKEN)

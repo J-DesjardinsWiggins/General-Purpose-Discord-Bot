@@ -68,7 +68,7 @@ async def select(ctx: commands.Context):
 @bot.event
 async def on_command_error(ctx: commands.Context, error: commands.CommandError):
   if isinstance(error, commands.CommandNotFound):
-    await ctx.send(f"{options.CMD_ERR_MSG} {ctx.invoked_with}")
+    await ctx.send(f"{options.CMD_ERR_MSG} {ctx.message.content}")
     return
 
   raise error

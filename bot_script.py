@@ -27,10 +27,10 @@ ROLE_2_ID = int(getenv("ROLE_2_ID"))
 @bot.command()
 async def select(ctx: commands.Context):
   server = bot.get_guild(SERVER_ID)
-
+  
   role_1 = server.get_role(ROLE_1_ID)
   role_2 = server.get_role(ROLE_2_ID)
-
+  
   if BOT_OWNER != ctx.author.id and role_1 not in ctx.author.roles:
       raise commands.CommandError
 
@@ -59,10 +59,29 @@ async def select(ctx: commands.Context):
 
   try:
     await selected_member.send(options.SELECT_DM)
-    await ctx.send(f"{options.SELECT_MSG}")
+    await ctx.send(options.SELECT_MSG)
 
   except:
-    await ctx.send(f"{options.SELECT_DM_ERR_MSG}")
+    await ctx.send(options.SELECT_DM_ERR_MSG)
+
+# Remove role_1 and role_2 from all members
+@bot.command()
+async def unselect(ctx: commands.Context):
+  server = bot.get_guild(SERVER_ID)
+  
+  role_1 = server.get_role(ROLE_1_ID)
+  role_2 = server.get_role(ROLE_2_ID)
+  
+  if BOT_OWNER != ctx.author.id and role_1 not in ctx.author.roles:
+      raise commands.CommandError
+
+  for member in server.members:
+    if role_1 in member.roles:
+      await member.remove_roles(role_1)
+    if role_2 in member.roles:
+      await member.remove_roles(role_2)
+
+  await ctx.send(options.UNSELECT_MSG)
 
 @bot.event
 async def on_command_error(ctx: commands.Context, error: commands.CommandError):
